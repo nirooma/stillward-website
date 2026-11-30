@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { contactHref } from "@/config/site";
 import { home } from "@/content/home";
 import { Logo } from "./logo";
 
@@ -33,9 +32,6 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
-        <a className="btn btn-p nav-cta" href={contactHref()}>
-          {home.cta}
-        </a>
       </div>
     </header>
   );

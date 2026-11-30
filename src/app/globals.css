@@ -275,13 +275,6 @@ h3 {
   color: var(--text);
 }
 
-.nav-cta {
-  height: 38px;
-  padding: 0 16px;
-  font-size: 13.5px;
-  border-radius: 10px;
-}
-
 .hero {
   position: relative;
   height: 940px;
@@ -785,7 +778,7 @@ h3 {
   font-size: 72px;
 }
 
-.cta-action {
+.cta .readout {
   margin-top: 36px;
 }
 
@@ -848,13 +841,6 @@ footer {
 
   .site-nav nav {
     display: none;
-  }
-
-  .nav-cta {
-    margin-left: auto;
-    height: 34px;
-    font-size: 13px;
-    padding: 0 13px;
   }
 
   .wordmark img {

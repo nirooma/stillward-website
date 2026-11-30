@@ -1,4 +1,3 @@
-import { contactHref } from "@/config/site";
 import { home } from "@/content/home";
 import { Eyebrow } from "./eyebrow";
 import { ResponsiveImage } from "./responsive-image";
@@ -16,9 +15,12 @@ export function Closing() {
       <div className="wrap">
         <Eyebrow label={home.closing.eyebrow} center />
         <h2>{home.closing.title}</h2>
-        <a className="btn btn-p cta-action" href={contactHref()}>
-          {home.cta}
-        </a>
+        <p className="readout mono">
+          <i aria-hidden="true" />
+          <span className="dot" aria-hidden="true" />
+          <span>{home.closing.status}</span>
+          <i aria-hidden="true" />
+        </p>
       </div>
     </section>
   );

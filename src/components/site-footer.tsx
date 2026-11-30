@@ -1,4 +1,3 @@
-import { contactHref } from "@/config/site";
 import { home } from "@/content/home";
 import { Logo } from "./logo";
 
@@ -13,7 +12,6 @@ export function SiteFooter() {
         <span className="footer-note">{home.footer.concept}</span>
         <div className="footer-links">
           <a href="#privacy">{home.footer.privacy}</a>
-          <a href={contactHref()}>{home.footer.contact}</a>
         </div>
       </div>
     </footer>

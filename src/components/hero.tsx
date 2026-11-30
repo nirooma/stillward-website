@@ -1,4 +1,3 @@
-import { contactHref } from "@/config/site";
 import { home } from "@/content/home";
 import { ResponsiveImage } from "./responsive-image";
 
@@ -26,9 +25,6 @@ export function Hero() {
           <br /> and tells your phone only what matters.
         </p>
         <div className="ctas">
-          <a className="btn btn-p" href={contactHref()}>
-            {home.cta}
-          </a>
           <a className="btn btn-g" href="#night">
             {home.hero.secondary}
           </a>

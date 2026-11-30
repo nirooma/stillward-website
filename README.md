@@ -2,7 +2,7 @@
 
 English landing page for Stillward One.
 
-There is no waitlist form. “Get in touch” and the footer Contact link open a `mailto:` built from `CONTACT_EMAIL` in `src/config/site.ts`.
+There is no contact link yet.
 
 ```bash
 npm run dev

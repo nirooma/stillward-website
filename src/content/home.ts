@@ -12,7 +12,6 @@ export const home = {
     { href: "#post", label: "The Post" },
     { href: "#privacy", label: "Privacy" },
   ],
-  cta: "Get in touch",
   hero: {
     status: "On guard",
     title: "Someone’s always home.",
@@ -97,12 +96,12 @@ export const home = {
   closing: {
     eyebrow: "Stillward One",
     title: "Someone’s always home.",
+    status: "Early access opens soon.",
     imageAlt: "Stillward One by the pool at dusk",
   },
   footer: {
     rights: "© 2026 Stillward",
     concept: "Visuals are concept renders.",
     privacy: "Privacy",
-    contact: "Contact",
   },
 } as const;
