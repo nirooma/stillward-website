@@ -10,9 +10,6 @@ export function SiteFooter() {
         </a>
         <span>{home.footer.rights}</span>
         <span className="footer-note">{home.footer.concept}</span>
-        <div className="footer-links">
-          <a href="#privacy">{home.footer.privacy}</a>
-        </div>
       </div>
     </footer>
   );

@@ -6,11 +6,9 @@ export const home = {
     description: "Stillward One watches over your space at night, and tells your phone only what matters.",
   },
   nav: [
-    { href: "#stillward", label: "Stillward One" },
     { href: "#night", label: "How it works" },
     { href: "#app", label: "App" },
     { href: "#post", label: "The Post" },
-    { href: "#privacy", label: "Privacy" },
   ],
   hero: {
     status: "On guard",
@@ -18,16 +16,6 @@ export const home = {
     support: "Stillward One watches over your space at night, and tells your phone only what matters.",
     secondary: "See how it works",
     imageAlt: "Stillward One, front view, light bar on",
-  },
-  turn: {
-    eyebrow: "Stillward One",
-    title: "From every angle.",
-    angles: [
-      { id: "front", label: "01 Front", alt: "Stillward One, front view" },
-      { id: "three-quarter", label: "02 Three-quarter", alt: "Stillward One, front three-quarter view" },
-      { id: "side", label: "03 Side", alt: "Stillward One, side view" },
-      { id: "rear", label: "04 Rear", alt: "Stillward One, rear view" },
-    ],
   },
   night: {
     eyebrow: "How it works",
@@ -75,24 +63,6 @@ export const home = {
     body: "Stillward rests and charges on the Post, and goes back to it after every patrol.",
     imageAlt: "Stillward One resting on the Post at dawn",
   },
-  privacy: {
-    eyebrow: "Privacy",
-    title: "Yours to control.",
-    facts: [
-      {
-        title: "Camera off during setup.",
-        body: "Setup runs over your Wi-Fi only. The camera stays off.",
-      },
-      {
-        title: "You choose the household.",
-        body: "Only the people you add are known as family.",
-      },
-      {
-        title: "One owner, one app.",
-        body: "Sign in with Apple, Google or your phone number.",
-      },
-    ],
-  },
   closing: {
     eyebrow: "Stillward One",
     title: "Someone’s always home.",
@@ -102,6 +72,5 @@ export const home = {
   footer: {
     rights: "© 2026 Stillward",
     concept: "Visuals are concept renders.",
-    privacy: "Privacy",
   },
 } as const;
