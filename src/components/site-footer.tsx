@@ -13,8 +13,7 @@ export function SiteFooter() {
         <span className="footer-note">{home.footer.concept}</span>
         <div className="footer-links">
           <a href="#privacy">{home.footer.privacy}</a>
-          <a href={contactHref("Stillward terms")}>{home.footer.terms}</a>
-          <a href={contactHref("Stillward")}>{home.footer.contact}</a>
+          <a href={contactHref()}>{home.footer.contact}</a>
         </div>
       </div>
     </footer>

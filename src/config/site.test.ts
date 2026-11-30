@@ -8,6 +8,6 @@ describe("contact address", () => {
     const href = contactHref();
     assert.ok(href.startsWith(`mailto:${CONTACT_EMAIL}?`));
     assert.equal(href.includes(CONTACT_EMAIL), true);
-    assert.equal(contactHref("Stillward terms").includes("Stillward%20terms"), true);
+    assert.equal(contactHref().includes("subject=Stillward"), true);
   });
 });
