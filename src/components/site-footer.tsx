@@ -1,0 +1,16 @@
+import { home } from "@/content/home";
+import { Logo } from "./logo";
+
+export function SiteFooter() {
+  return (
+    <footer>
+      <div className="wrap footer-row">
+        <a href="#content" className="wordmark footer-mark" aria-label="Stillward">
+          <Logo />
+        </a>
+        <span>{home.footer.rights}</span>
+        <span className="footer-note">{home.footer.concept}</span>
+      </div>
+    </footer>
+  );
+}
