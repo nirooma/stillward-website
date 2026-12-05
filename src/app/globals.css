@@ -804,6 +804,23 @@ main,
   margin-top: 22px;
 }
 
+@media (min-width: 900px) and (max-width: 1199px) {
+  .post-card {
+    max-width: 34vw;
+  }
+
+  .post-shot img {
+    object-position: 42% 100%;
+  }
+
+  .post .full::after {
+    background:
+      linear-gradient(90deg, #0b0a0d 0%, #0b0a0d 40%, rgba(11, 10, 13, 0.72) 46%, transparent 54%),
+      linear-gradient(0deg, #0b0a0d 0%, transparent 22%),
+      linear-gradient(180deg, #0b0a0d 0%, transparent 18%);
+  }
+}
+
 .cta {
   position: relative;
   box-sizing: border-box;
