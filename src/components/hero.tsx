@@ -26,7 +26,7 @@ export function Hero() {
           <br /> and tells your phone only what matters.
         </p>
         <div className="ctas">
-          <a className="btn btn-g" href="#night">
+          <a className="btn btn-g" href="#capabilities">
             {home.hero.secondary}
           </a>
         </div>

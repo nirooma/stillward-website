@@ -6,7 +6,7 @@ export const home = {
     description: "Stillward One watches over your space at night, and tells your phone only what matters.",
   },
   nav: [
-    { href: "#night", label: "How it works" },
+    { href: "#capabilities", label: "How it works" },
     { href: "#app", label: "App" },
     { href: "#post", label: "The Post" },
   ],
@@ -16,36 +16,6 @@ export const home = {
     support: "Stillward One watches over your space at night, and tells your phone only what matters.",
     secondary: "See how it works",
     imageAlt: "Stillward One, front view, light bar on",
-  },
-  night: {
-    eyebrow: "How it works",
-    title: "One night with Stillward.",
-    steps: [
-      {
-        id: "wake",
-        kicker: "01 · Wake",
-        title: "Leaves the Post.",
-        body: "Set it on guard from your phone, and it heads out.",
-      },
-      {
-        id: "patrol",
-        kicker: "02 · Patrol",
-        title: "Looks around.",
-        body: "Rooms, hallways, the garden. Quietly, in the dark.",
-      },
-      {
-        id: "alert",
-        kicker: "03 · Alert",
-        title: "Tells you first.",
-        body: "Something wrong? A snapshot on your phone. Otherwise, silence.",
-      },
-      {
-        id: "rest",
-        kicker: "04 · Rest",
-        title: "Back by morning.",
-        body: "It returns to the Post and charges for the next night.",
-      },
-    ],
   },
   app: {
     eyebrow: "The app",
