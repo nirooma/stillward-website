@@ -358,14 +358,16 @@ export function Capabilities() {
       }
       const copy = copyRef.current;
       const steps = stepsRef.current;
+      const short = layout.narrow && window.innerHeight < 760;
+      stage.classList.toggle("is-short", short);
       if (layout.narrow && copy) {
         const shown = copy.querySelectorAll(".cap-beat")[next] as HTMLElement | undefined;
         const copyHeight = shown?.offsetHeight ?? 0;
-        const placed = placeCopy(layout.contentBottom, copyHeight, stage.clientHeight);
+        const placed = placeCopy(layout.contentBottom, copyHeight, stage.clientHeight, short);
         stage.style.setProperty("--cap-fade", `${placed.fade}px`);
-        copy.style.top = placed.top === null ? "auto" : `${placed.top}px`;
-        copy.style.bottom = placed.bottom === null ? "auto" : `${placed.bottom}px`;
-        copy.classList.toggle("is-bottom", placed.top === null);
+        copy.style.top = placed.top === null ? "" : `${placed.top}px`;
+        copy.style.bottom = placed.bottom === null ? "" : `${placed.bottom}px`;
+        copy.classList.toggle("is-bottom", placed.bottom !== null);
         if (steps) {
           steps.style.top = placed.stepsTop === null ? "" : `${placed.stepsTop}px`;
           steps.style.bottom = placed.stepsTop === null ? "" : "auto";
@@ -436,19 +438,21 @@ export function Capabilities() {
           <div className="cap-phone-t">Unknown person at the entry</div>
           <div className="cap-phone-s">Front door · Away mode</div>
         </div>
-        <div className={narrow ? "cap-copy is-narrow" : "cap-copy"} ref={copyRef}>
-          {capabilities.steps.map((step, index) => (
-            <div className={index === beat ? "cap-beat on" : "cap-beat"} key={step.id}>
-              <div className="cap-eyebrow">{step.eyebrow}</div>
-              <h2>{step.title}</h2>
-              <p>{step.body}</p>
-            </div>
-          ))}
-        </div>
-        <div className="cap-steps" aria-hidden="true" ref={stepsRef}>
-          {KEYS.map((key, index) => (
-            <i key={key} className={index <= beat ? "on" : ""} />
-          ))}
+        <div className="cap-lower">
+          <div className={narrow ? "cap-copy is-narrow" : "cap-copy"} ref={copyRef}>
+            {capabilities.steps.map((step, index) => (
+              <div className={index === beat ? "cap-beat on" : "cap-beat"} key={step.id}>
+                <div className="cap-eyebrow">{step.eyebrow}</div>
+                <h2>{step.title}</h2>
+                <p>{step.body}</p>
+              </div>
+            ))}
+          </div>
+          <div className="cap-steps" aria-hidden="true" ref={stepsRef}>
+            {KEYS.map((key, index) => (
+              <i key={key} className={index <= beat ? "on" : ""} />
+            ))}
+          </div>
         </div>
       </div>
     </section>

@@ -275,11 +275,11 @@ export function stageLayout(
 
   const content = PLATE_CONTENT[Math.min(5, Math.max(0, beat))];
   const contentH = Math.max(1, content.bottom - content.top);
-  const maxH = Math.min(stageH, viewportH * 0.62);
+  const maxH = Math.min(stageH, viewportH * (viewportH < 760 ? 0.54 : 0.62));
   let scale = maxH / contentH;
   if (beat === 4) {
     // The family and unknown labels are at opposite ends of the entry. Zoom out
-    // until both sit inside a 12px inset. The plate stays under the 62svh cap.
+    // until both sit inside a 12px inset. The plate stays under its height cap.
     for (let attempt = 0; attempt < 6; attempt += 1) {
       const focus = recognitionFocus(plate, scale);
       const span = (focus.labelRight - focus.labelLeft) * scale;
@@ -336,16 +336,24 @@ export function stageLayout(
   };
 }
 
-/** Copy sits 24px under the plate fade, and drops to the bottom only when the plate already fills the stage. */
-export function placeCopy(contentBottom: number, copyHeight: number, stageH: number) {
+/**
+ * Copy sits 24px under the plate fade. On a short phone the dashes follow the
+ * copy in normal flow. On a taller phone they stay at the bottom when that
+ * leaves 20px clear, and move up only when it would not.
+ */
+export function placeCopy(contentBottom: number, copyHeight: number, stageH: number, short = false) {
   const top = contentBottom + 24;
   const bottom = top + copyHeight;
+  if (short) {
+    return { top: null as number | null, bottom: null as number | null, fade: contentBottom, stepsTop: null as number | null, flow: true };
+  }
   if (bottom <= stageH - 2) {
-    const stepsTop = stageH - 28 >= bottom + 8 ? null : Math.min(bottom + 10, stageH - 8);
-    return { top, bottom: null as number | null, fade: contentBottom, stepsTop };
+    const stepsAtBottom = stageH - 28;
+    const stepsTop = stepsAtBottom - bottom >= 20 ? null : bottom + 20;
+    return { top, bottom: null as number | null, fade: contentBottom, stepsTop, flow: false };
   }
   const pinnedTop = Math.max(16, stageH - 64 - copyHeight);
-  return { top: null as number | null, bottom: 64, fade: Math.min(contentBottom, pinnedTop), stepsTop: null as number | null };
+  return { top: null as number | null, bottom: 64, fade: Math.min(contentBottom, pinnedTop), stepsTop: null as number | null, flow: false };
 }
 
 export function framesEqual(a: Frame | null, b: Frame | null) {

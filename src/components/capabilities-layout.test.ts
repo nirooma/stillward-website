@@ -55,6 +55,21 @@ describe("capabilities stage layout", () => {
     const copy = placeCopy(459, 187, 684);
     assert.equal(copy.top, 483);
     assert.equal(copy.bottom, null);
+    assert.equal(copy.flow, false);
+  });
+
+  it("caps short phones at 54svh and lets the dashes follow the copy", () => {
+    for (const beat of [0, 1, 3, 5]) {
+      const layout = stageLayout(beat, 360, 684, 360, 740, plates);
+      assert.ok(Math.abs(layout.contentBottom - 740 * 0.54) < 1, `beat ${beat} plate ${layout.contentBottom}`);
+    }
+    const flow = placeCopy(400, 180, 684, true);
+    assert.equal(flow.flow, true);
+    assert.equal(flow.top, null);
+    assert.equal(flow.stepsTop, null);
+    const tall = stageLayout(1, 1440, 836, 1440, 900, plates);
+    assert.equal(tall.narrow, false);
+    assert.equal(tall.scale, Math.max(1440 / 1440, 836 / 900));
   });
 
   it("keeps the desktop alert off the unknown frame at 1024 and 1920", () => {
@@ -93,7 +108,8 @@ describe("capabilities stage layout", () => {
       assert.ok(stranger.right <= width - 11.5, `unknown right ${stranger.right} at ${width}`);
       assert.ok(family.right <= width - 11.5);
       assert.ok(stranger.left >= 11.5);
-      assert.ok(layout.contentBottom <= height * 0.62 + 1);
+      const cap = height < 760 ? 0.54 : 0.62;
+      assert.ok(layout.contentBottom <= height * cap + 1, `plate ${layout.contentBottom} above ${cap}svh`);
     }
   });
 

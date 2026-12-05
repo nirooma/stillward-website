@@ -458,6 +458,10 @@ main,
   pointer-events: none;
 }
 
+.cap-lower {
+  display: contents;
+}
+
 .cap-copy {
   position: absolute;
   left: clamp(24px, 6vw, 96px);
@@ -603,6 +607,34 @@ main,
   .cap-beat p { font-size: 15px; }
   .cap-steps { left: 24px; bottom: 28px; }
   .cap-phone { width: min(250px, 88%); max-width: 88%; }
+
+  .floor-stage.is-short .cap-lower {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: calc(var(--cap-fade, 54svh) + 24px);
+  }
+
+  .floor-stage.is-short .cap-copy,
+  .floor-stage.is-short .cap-copy.is-narrow {
+    position: static;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+    width: 100%;
+    transform: none;
+  }
+
+  .floor-stage.is-short .cap-steps {
+    position: static;
+    left: auto;
+    bottom: auto;
+    margin-top: 20px;
+  }
 }
 
 .floor.is-static .cap-plate,
