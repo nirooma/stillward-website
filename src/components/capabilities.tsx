@@ -180,7 +180,7 @@ export function Capabilities() {
                 <text className="room-tag" x="690" y="376">Entry</text>
                 <text className="room-tag" x="88" y="478">Bedroom</text>
                 <text className="room-tag" x="96" y="368">The Post</text>
-                <g className="wall" opacity="0.4">
+                <g className="wall">
                   <path d="M70 60 H670 V350 H850 V550 H670 V450 H350 V590 H70 V60" />
                   <path d="M70 350 H200" />
                   <path d="M320 350 H500" />
@@ -221,10 +221,12 @@ export function Capabilities() {
                 </g>
                 <g transform="translate(300 220)">
                   <path className="pict" d="M-10 8 c-8 0-12 -6-8 -12 c2 -8 10 -8 14 -4 c2-6 8-8 12-2 c4 2 4 8 0 12 c-2 6-10 8-18 6z" />
-                  <text data-part="pet-label" className="ignore" x="-18" y="-20" opacity="0">Ignored</text>
+                  <line data-part="pet-label" className="leader" x1="8" y1="4" x2="28" y2="18" opacity="0" />
+                  <text data-part="pet-label" className="ignore" x="32" y="24" opacity="0">Ignored</text>
                 </g>
                 <g data-part="curtain-label" opacity="0">
-                  <text className="ignore" x="200" y="158">Ignored</text>
+                  <line className="leader" x1="360" y1="108" x2="350" y2="78" />
+                  <text className="ignore" x="368" y="116">Ignored</text>
                 </g>
                 <g data-part="family" transform="translate(400 400)" opacity="0">
                   <rect x="-14" y="-36" width="28" height="56" fill="none" stroke="#7FD8A0" strokeWidth="1.2" />

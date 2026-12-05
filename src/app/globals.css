@@ -295,6 +295,15 @@ h3 {
   width: 100%;
   height: auto;
   max-width: none;
+  /* Feather the plate into the page ink so a black-point fringe cannot draw a box. */
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 8%, #000 92%, transparent),
+    linear-gradient(to bottom, transparent, #000 7%, #000 98%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 8%, #000 92%, transparent),
+    linear-gradient(to bottom, transparent, #000 7%, #000 98%, transparent);
+  mask-composite: intersect;
 }
 
 .hero-copy {
@@ -452,7 +461,9 @@ h3 {
 
 .floor-plan-slot {
   position: relative;
-  height: min(78vh, 640px);
+  width: 100%;
+  height: auto;
+  aspect-ratio: 900 / 640;
 }
 
 .floor-plan-frame {
@@ -480,27 +491,27 @@ h3 {
 
 .floor-plan .wall {
   fill: none;
-  stroke: #3a3940;
-  stroke-width: 1.6;
+  stroke: #6e6e73;
+  stroke-width: 1.8;
   stroke-linejoin: miter;
 }
 
 .floor-plan .wall-live {
   fill: none;
-  stroke: #c4c4c7;
-  stroke-width: 1.7;
+  stroke: #ededeb;
+  stroke-width: 1.8;
 }
 
 .floor-plan .stair {
   fill: none;
-  stroke: #3a3940;
-  stroke-width: 1.2;
+  stroke: #6e6e73;
+  stroke-width: 1.3;
 }
 
 .floor-plan .furn {
   fill: none;
-  stroke: #2c2b31;
-  stroke-width: 1.2;
+  stroke: #5c5b63;
+  stroke-width: 1.4;
 }
 
 .floor-plan .room-tag,
@@ -514,9 +525,9 @@ h3 {
 }
 
 .floor-plan .room-tag {
-  font-size: 9px;
-  letter-spacing: 0.18em;
-  fill: #4a4950;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  fill: #a1a1a6;
 }
 
 .floor-plan .route {
@@ -553,11 +564,17 @@ h3 {
 .floor-plan .ignore,
 .floor-plan .tag,
 .floor-plan .charge {
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .floor-plan .ignore {
-  fill: #8a8a8f;
+  fill: #ededeb;
+}
+
+.floor-plan .leader {
+  fill: none;
+  stroke: #a1a1a6;
+  stroke-width: 1;
 }
 
 .floor-plan .tag-u {
@@ -908,8 +925,15 @@ footer {
     font-size: 15px;
   }
 
-  .floor-plan-slot {
-    height: min(52vh, 420px);
+  .floor-plan .room-tag {
+    font-size: 10px;
+  }
+
+  .floor-plan .cliff-lbl,
+  .floor-plan .ignore,
+  .floor-plan .tag,
+  .floor-plan .charge {
+    font-size: 11px;
   }
 
   .floor-progress {
