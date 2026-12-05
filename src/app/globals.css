@@ -925,6 +925,35 @@ footer {
     font-size: 15px;
   }
 
+  .floor-plan-slot {
+    position: absolute;
+    left: 22px;
+    right: 22px;
+    top: 50%;
+    width: auto;
+    height: auto;
+    aspect-ratio: auto;
+    transform: translateY(-50%);
+  }
+
+  .floor-plan-frame {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    padding-top: 28px;
+  }
+
+  .floor-plan-label {
+    top: 8px;
+  }
+
+  .floor-plan {
+    height: auto;
+    aspect-ratio: 900 / 640;
+  }
+
   .floor-plan .room-tag {
     font-size: 10px;
   }
@@ -1046,6 +1075,17 @@ footer {
 
   .floor-wrap {
     align-items: start;
+    align-content: start;
+    height: auto;
+  }
+
+  .floor-plan-slot {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    width: 100%;
+    transform: none;
   }
 
   .floor-beats {

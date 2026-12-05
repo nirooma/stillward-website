@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { beatIndex, routeProgress, scrollProgress } from "./floor-plan.ts";
+import { ALERT_CARD, beatIndex, boxesIntersect, planTags, routeProgress, scrollProgress, tagBox, tagFitsPlan } from "./floor-plan.ts";
 
 describe("floor plan scroll mapping", () => {
   it("starts at the Post and finishes back on the Post", () => {
@@ -25,6 +25,17 @@ describe("floor plan scroll mapping", () => {
     assert.equal(beatIndex(0.46), 3);
     assert.equal(beatIndex(0.58), 4);
     assert.equal(beatIndex(0.7), 5);
+  });
+
+  it("keeps every label clear of the alert card at desktop and phone widths", () => {
+    const card = { x: ALERT_CARD.x, y: ALERT_CARD.y, width: ALERT_CARD.width, height: ALERT_CARD.height };
+    for (const planWidth of [644, 346]) {
+      for (const tag of Object.values(planTags)) {
+        const box = tagBox(tag, planWidth);
+        assert.equal(boxesIntersect(box, card), false, `${tag.text} hits the alert at ${planWidth}px`);
+        assert.equal(tagFitsPlan(box), true, `${tag.text} is clipped at ${planWidth}px`);
+      }
+    }
   });
 
   it("maps a sticky section from its viewport top", () => {

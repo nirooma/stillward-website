@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { capabilities } from "@/content/capabilities";
-import { beatIndex, lidarPoints, NIGHT_ROUTE, routeProgress, scrollProgress } from "./floor-plan";
+import { ALERT_CARD, beatIndex, lidarPoints, NIGHT_ROUTE, planTags, routeProgress, scrollProgress } from "./floor-plan";
 
 const POINTS = lidarPoints();
 
@@ -174,12 +174,12 @@ export function Capabilities() {
                   <rect x="86" y="372" width="78" height="56" rx="2" fill="#18171C" stroke="#3A3940" strokeWidth="1.2" />
                   <line x1="86" y1="400" x2="164" y2="400" stroke="#3A3940" strokeWidth="1" />
                 </g>
-                <text className="room-tag" x="88" y="84">Living</text>
-                <text className="room-tag" x="548" y="84">Stairs</text>
-                <text className="room-tag" x="430" y="408">Hall</text>
-                <text className="room-tag" x="690" y="376">Entry</text>
-                <text className="room-tag" x="88" y="478">Bedroom</text>
-                <text className="room-tag" x="96" y="368">The Post</text>
+                <text className="room-tag" x={planTags.living.x} y={planTags.living.y}>Living</text>
+                <text className="room-tag" x={planTags.stairs.x} y={planTags.stairs.y}>Stairs</text>
+                <text className="room-tag" x={planTags.hall.x} y={planTags.hall.y}>Hall</text>
+                <text className="room-tag" x={planTags.entry.x} y={planTags.entry.y}>Entry</text>
+                <text className="room-tag" x={planTags.bedroom.x} y={planTags.bedroom.y}>Bedroom</text>
+                <text className="room-tag" x={planTags.post.x} y={planTags.post.y}>The Post</text>
                 <g className="wall">
                   <path d="M70 60 H670 V350 H850 V550 H670 V450 H350 V590 H70 V60" />
                   <path d="M70 350 H200" />
@@ -217,29 +217,29 @@ export function Capabilities() {
                   <line className="cliff" x1="500" y1="170" x2="500" y2="250" />
                   <line className="cliff" x1="496" y1="170" x2="500" y2="170" />
                   <line className="cliff" x1="496" y1="250" x2="500" y2="250" />
-                  <text className="cliff-lbl" x="508" y="164">Cliff sensors · Edge</text>
+                  <text className="cliff-lbl" x={planTags.cliff.x} y={planTags.cliff.y} textAnchor={planTags.cliff.anchor}>Cliff sensors · Edge</text>
                 </g>
                 <g transform="translate(300 220)">
                   <path className="pict" d="M-10 8 c-8 0-12 -6-8 -12 c2 -8 10 -8 14 -4 c2-6 8-8 12-2 c4 2 4 8 0 12 c-2 6-10 8-18 6z" />
                   <line data-part="pet-label" className="leader" x1="8" y1="4" x2="28" y2="18" opacity="0" />
-                  <text data-part="pet-label" className="ignore" x="32" y="24" opacity="0">Ignored</text>
+                  <text data-part="pet-label" className="ignore" x={planTags.pet.x - 300} y={planTags.pet.y - 220} opacity="0">Ignored</text>
                 </g>
                 <g data-part="curtain-label" opacity="0">
                   <line className="leader" x1="360" y1="108" x2="350" y2="78" />
-                  <text className="ignore" x="368" y="116">Ignored</text>
+                  <text className="ignore" x={planTags.curtain.x} y={planTags.curtain.y}>Ignored</text>
                 </g>
                 <g data-part="family" transform="translate(400 400)" opacity="0">
                   <rect x="-14" y="-36" width="28" height="56" fill="none" stroke="#7FD8A0" strokeWidth="1.2" />
                   <path className="pict" d="M0 -24 c4 0 7 3 7 7 s-3 7 -7 7 s-7 -3 -7 -7 s3 -7 7 -7z M-8 -8 h16 v4 l-2 20 h-12 l-2 -20z" />
-                  <text className="tag tag-f" x="-14" y="-42">Family</text>
+                  <text className="tag tag-f" x={planTags.family.x - 400} y={planTags.family.y - 400}>Family</text>
                 </g>
                 <g data-part="unknown" transform="translate(790 455)" opacity="0">
                   <rect x="-14" y="-36" width="28" height="56" fill="none" stroke="#E5484D" strokeWidth="1.2" />
                   <path className="pict" d="M0 -24 c4 0 7 3 7 7 s-3 7 -7 7 s-7 -3 -7 -7 s3 -7 7 -7z M-8 -8 h16 v4 l-2 20 h-12 l-2 -20z" />
-                  <text className="tag tag-u" x="-20" y="-42">Unknown</text>
+                  <text className="tag tag-u" x={planTags.unknown.x - 790} y={planTags.unknown.y - 455} textAnchor={planTags.unknown.anchor}>Unknown</text>
                 </g>
                 <rect data-part="wash" className="wash" x="670" y="350" width="180" height="200" />
-                <g data-part="phone" transform="translate(680 80)" opacity="0">
+                <g data-part="phone" transform={`translate(${ALERT_CARD.x} ${ALERT_CARD.y})`} opacity="0">
                   <rect className="alert-card" x="0" y="0" width="176" height="92" rx="12" />
                   <text className="phone-txt" x="16" y="26" fontSize="10" fontWeight="500">Stillward</text>
                   <text className="phone-sub" x="130" y="26" fontSize="9">now</text>
@@ -247,7 +247,7 @@ export function Capabilities() {
                   <text className="phone-txt" x="16" y="66" fontSize="12" fontWeight="500">at the entry</text>
                   <text className="phone-sub" x="16" y="82" fontSize="10">Front door · Away mode</text>
                 </g>
-                <text data-part="charging" className="charge" x="172" y="396" opacity="0">Charging</text>
+                <text data-part="charging" className="charge" x={planTags.charging.x} y={planTags.charging.y} opacity="0">Charging</text>
                 <g data-robot="" transform="translate(125 400)">
                   <g data-robot-rot="" transform="rotate(0)">
                     <rect x="-17" y="-14" width="8" height="10" rx="1.5" fill="#1A1A1C" />

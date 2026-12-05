@@ -76,6 +76,62 @@ export function lidarPoints() {
   return points;
 }
 
+/** Phone alert, in the same units as the plan. It must stay clear of every tag. */
+export const ALERT_CARD = { x: 680, y: 80, width: 176, height: 92 };
+
+export type PlanTag = {
+  text: string;
+  x: number;
+  y: number;
+  anchor: "start" | "end";
+  desktop: number;
+  mobile: number;
+};
+
+/**
+ * World-space anchors for every plan label. Font sizes are CSS pixels, so a
+ * narrower plan makes the same type occupy more of the drawing.
+ */
+export const planTags: Record<string, PlanTag> = {
+  living: { text: "LIVING", x: 88, y: 84, anchor: "start", desktop: 11, mobile: 10 },
+  stairs: { text: "STAIRS", x: 548, y: 84, anchor: "start", desktop: 11, mobile: 10 },
+  hall: { text: "HALL", x: 430, y: 408, anchor: "start", desktop: 11, mobile: 10 },
+  entry: { text: "ENTRY", x: 690, y: 376, anchor: "start", desktop: 11, mobile: 10 },
+  bedroom: { text: "BEDROOM", x: 88, y: 478, anchor: "start", desktop: 11, mobile: 10 },
+  post: { text: "THE POST", x: 96, y: 368, anchor: "start", desktop: 11, mobile: 10 },
+  cliff: { text: "CLIFF SENSORS · EDGE", x: 488, y: 162, anchor: "end", desktop: 12, mobile: 11 },
+  curtain: { text: "IGNORED", x: 368, y: 116, anchor: "start", desktop: 12, mobile: 11 },
+  pet: { text: "IGNORED", x: 332, y: 244, anchor: "start", desktop: 12, mobile: 11 },
+  family: { text: "FAMILY", x: 386, y: 358, anchor: "start", desktop: 12, mobile: 11 },
+  unknown: { text: "UNKNOWN", x: 888, y: 413, anchor: "end", desktop: 12, mobile: 11 },
+  charging: { text: "CHARGING", x: 172, y: 396, anchor: "start", desktop: 12, mobile: 11 },
+};
+
+const VIEW_WIDTH = 900;
+const VIEW_HEIGHT = 640;
+/** IBM Plex Mono advance, plus the 0.16em tracking on the plan labels. */
+const ADVANCE = 0.6 + 0.16;
+
+export type Box = { x: number; y: number; width: number; height: number };
+
+/** A label's box at a rendered plan width. The box includes the line above the baseline. */
+export function tagBox(tag: PlanTag, planWidth: number): Box {
+  const scale = planWidth / VIEW_WIDTH;
+  const font = planWidth >= 500 ? tag.desktop : tag.mobile;
+  const width = (tag.text.length * ADVANCE * font) / scale;
+  const height = font / scale;
+  const x = tag.anchor === "end" ? tag.x - width : tag.x;
+  return { x, y: tag.y - height * 0.82, width, height };
+}
+
+export function boxesIntersect(a: Box, b: Box) {
+  return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+}
+
+export function tagFitsPlan(box: Box) {
+  return box.x >= 2 && box.y >= 2 && box.x + box.width <= VIEW_WIDTH - 2 && box.y + box.height <= VIEW_HEIGHT - 2;
+}
+
 export const NIGHT_ROUTE = `M125 400
               C 180 400, 220 400, 260 400
               C 260 400, 260 330, 260 300
