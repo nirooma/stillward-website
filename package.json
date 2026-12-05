@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start -p 4317",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --test src/content/capabilities.test.ts src/components/floor-plan.test.ts"
+    "test": "node --experimental-strip-types --test src/content/capabilities.test.ts src/components/floor-plan.test.ts src/components/capabilities-layout.test.ts"
   },
   "dependencies": {
     "next": "15.5.28",

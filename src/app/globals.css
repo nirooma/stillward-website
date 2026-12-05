@@ -363,14 +363,14 @@ main,
   position: relative;
   height: 720vh;
   background: var(--ink);
-  scroll-margin-top: 0;
+  scroll-margin-top: var(--nav);
 }
 
 .floor-stage {
   position: sticky;
-  top: 0;
-  height: 100svh;
-  max-height: 100dvh;
+  top: var(--nav);
+  height: calc(100svh - var(--nav));
+  max-height: calc(100dvh - var(--nav));
   overflow: hidden;
   background: var(--ink);
 }
@@ -575,7 +575,13 @@ main,
 
 @media (max-width: 600px) {
   .cap-scrim {
-    background: linear-gradient(180deg, rgba(11, 10, 13, 0) 40%, rgba(11, 10, 13, 0.85) 66%, rgba(11, 10, 13, 0.96) 100%);
+    background: linear-gradient(
+      180deg,
+      rgba(11, 10, 13, 0) calc(var(--cap-fade, 62svh) - 48px),
+      rgba(11, 10, 13, 0.55) calc(var(--cap-fade, 62svh) - 18px),
+      rgba(11, 10, 13, 0.96) var(--cap-fade, 62svh),
+      var(--ink) calc(var(--cap-fade, 62svh) + 24px)
+    );
   }
 
   .cap-copy,
@@ -583,15 +589,20 @@ main,
     left: 24px;
     right: 24px;
     width: auto;
+    top: calc(var(--cap-fade, 62svh) + 24px);
+    bottom: auto;
+    transform: none;
+  }
+
+  .cap-copy.is-bottom {
     top: auto;
     bottom: 64px;
-    transform: none;
   }
 
   .cap-beat h2 { font-size: 32px; }
   .cap-beat p { font-size: 15px; }
   .cap-steps { left: 24px; bottom: 28px; }
-  .cap-phone { width: 250px; }
+  .cap-phone { width: min(250px, 88%); max-width: 88%; }
 }
 
 .floor.is-static .cap-plate,
