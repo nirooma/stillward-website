@@ -740,6 +740,12 @@ main,
   margin-top: -4px;
 }
 
+@media (max-width: 479px) {
+  .phone-col.is-mid .pl {
+    margin-top: 20px;
+  }
+}
+
 .post {
   scroll-margin-top: 0;
 }
@@ -928,68 +934,71 @@ footer {
     font-size: 11px;
   }
 
+}
+
+@media (max-width: 899px) {
+  .post,
+  .cta {
+    height: auto;
+    max-height: none;
+    padding-top: var(--nav);
+    overflow: visible;
+  }
+
   .post .full {
     display: flex;
     flex-direction: column;
+    height: auto;
+    max-height: none;
+    overflow: visible;
   }
 
-  .post-shot {
+  .post-shot,
+  .cta-bg {
     position: relative;
-    top: auto;
-    right: auto;
-    bottom: auto;
+    inset: auto;
+    display: block;
+    order: 0;
     width: 100%;
     height: auto;
-    flex: 1 1 auto;
+    aspect-ratio: 16 / 9;
+    flex: none;
     min-height: 0;
   }
 
-  .post .full::after {
-    background:
-      linear-gradient(180deg, var(--ink) 0%, var(--ink) 28%, rgba(11, 10, 13, 0.35) 48%, transparent 62%),
-      linear-gradient(0deg, var(--ink) 0%, transparent 18%);
+  .post-shot img,
+  .cta-bg img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    object-fit: contain;
+    object-position: center center;
   }
 
-  .post-copy {
-    position: relative;
-    top: auto;
-    flex: 0 0 auto;
-    padding-top: var(--nav);
-    transform: none;
-  }
-
-  .cta {
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    padding: var(--nav) 0 0;
-    background: var(--ink);
-  }
-
+  .post .full::after,
   .cta::before {
     display: none;
   }
 
+  .post-copy,
   .cta .wrap {
-    order: 1;
-    flex: 0 0 auto;
-    padding-bottom: clamp(12px, 2vh, 28px);
-  }
-
-  .cta-bg {
-    order: 2;
     position: relative;
-    inset: auto;
-    display: block;
-    width: 100%;
-    flex: 1 1 auto;
-    min-height: 0;
-    height: auto;
+    top: auto;
+    order: 1;
+    flex: none;
+    transform: none;
+    padding: 28px 0 48px;
   }
 
-  .cta-bg img {
-    height: 100%;
-    max-height: none;
+  .cta {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    background: var(--ink);
   }
 }
 
