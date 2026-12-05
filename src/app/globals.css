@@ -800,6 +800,12 @@ main,
   max-width: 460px;
 }
 
+@media (min-width: 1200px) {
+  .post-card {
+    max-width: min(30vw, 440px);
+  }
+}
+
 .post-card .lede {
   margin-top: 22px;
 }
