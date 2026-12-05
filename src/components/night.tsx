@@ -15,8 +15,8 @@ export function Night() {
                 <ResponsiveImage
                   base={`/assets/night/${step.id}`}
                   alt=""
-                  width={1280}
-                  height={720}
+                  width={1220}
+                  height={1525}
                 />
               </div>
               <div className="n mono">{step.kicker}</div>

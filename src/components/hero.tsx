@@ -8,8 +8,9 @@ export function Hero() {
         pictureClassName="hero-shot"
         base="/assets/hero/front"
         alt={home.hero.imageAlt}
-        width={1920}
-        height={1080}
+        width={3840}
+        height={2160}
+        density={3}
         priority
       />
       <div className="hero-copy">
