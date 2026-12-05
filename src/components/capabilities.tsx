@@ -1,273 +1,383 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { capabilities } from "@/content/capabilities";
-import { ALERT_CARD, beatIndex, lidarPoints, NIGHT_ROUTE, planTags, routeProgress, scrollProgress } from "./floor-plan";
+import overlayData from "@/content/capabilities-overlay.json";
 
-const POINTS = lidarPoints();
+type XY = [number, number];
+
+type CapBeat = {
+  robot: XY;
+  route: XY[];
+  cone: XY[];
+  ring: XY[][];
+  lidar_origin: XY;
+  scans: (XY | null)[][];
+  stair_edge: XY[];
+  people: {
+    family: { head: XY; foot: XY };
+    unknown: { head: XY; foot: XY };
+  };
+  cat_box: XY[];
+  curtain_box: XY[];
+  post: XY;
+};
+
+const OVERLAY = overlayData as unknown as Record<string, CapBeat>;
+const KEYS = ["b1", "b2", "b3", "b4", "b5", "b6"] as const;
+const GREEN = "#7FD8A0";
+const RED = "#E5484D";
+const TEXT = "#EDEDEB";
+const GREY = "#A1A1A6";
+
+const project = ([u, v]: XY): [number, number] => [u * 1440, v * 900];
+
+const pointList = (points: XY[]) =>
+  points
+    .filter(Boolean)
+    .map((point) => project(point).map((value) => value.toFixed(1)).join(","))
+    .join(" ");
+
+function clipRoute(route: XY[], limit: number) {
+  const kept: XY[] = [];
+  for (let index = 0; index < route.length; index += 1) {
+    const current = route[index];
+    const x = current[0] * 1440;
+    if (x >= limit) {
+      kept.push(current);
+    } else if (index > 0 && route[index - 1][0] * 1440 >= limit) {
+      const previous = route[index - 1];
+      const previousX = previous[0] * 1440;
+      const amount = (previousX - limit) / (previousX - x);
+      kept.push([limit / 1440, previous[1] + (current[1] - previous[1]) * amount]);
+      break;
+    } else if (kept.length) {
+      break;
+    }
+  }
+  return kept;
+}
+
+function bounds(points: XY[]) {
+  const xs = points.map((point) => point[0] * 1440);
+  const ys = points.map((point) => point[1] * 900);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] as const;
+}
+
+function Label({
+  x,
+  y,
+  text,
+  tone,
+  anchor = "start",
+  size,
+}: {
+  x: number;
+  y: number;
+  text: string;
+  tone: "g" | "r" | "m";
+  anchor?: "start" | "middle";
+  size: number;
+}) {
+  const textRef = useRef<SVGTextElement>(null);
+  const [box, setBox] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const measured = textRef.current?.getBBox();
+    if (!measured) return;
+    setBox({
+      x: measured.x - 6,
+      y: measured.y - 3,
+      width: measured.width + 12,
+      height: measured.height + 6,
+    });
+  }, [x, y, text, size, anchor]);
+
+  return (
+    <g>
+      {box ? <rect className="cap-tagbg" x={box.x} y={box.y} width={box.width} height={box.height} rx={2} /> : null}
+      <text ref={textRef} className={`cap-lbl ${tone}`} x={x} y={y} textAnchor={anchor} style={{ fontSize: size }}>
+        {text}
+      </text>
+    </g>
+  );
+}
+
+function Corners({ box, color, length }: { box: readonly [number, number, number, number]; color: string; length: number }) {
+  const [x0, y0, x1, y1] = box;
+  const corners: [number, number, number, number][] = [
+    [x0, y0, 1, 1],
+    [x1, y0, -1, 1],
+    [x0, y1, 1, -1],
+    [x1, y1, -1, -1],
+  ];
+  return (
+    <>
+      {corners.map(([x, y, dx, dy]) => (
+        <path
+          key={`${x}-${y}`}
+          d={`M${x},${y + dy * length}V${y}H${x + dx * length}`}
+          stroke={color}
+          strokeWidth={1.6}
+          fill="none"
+        />
+      ))}
+    </>
+  );
+}
+
+function personBox(head: XY, foot: XY, scale: number) {
+  const [hx, hy] = project(head);
+  const [fx, fy] = project(foot);
+  const width = 34 * scale;
+  return [Math.min(hx, fx) - width, hy - width * 0.9, Math.max(hx, fx) + width, fy + width * 0.5] as const;
+}
+
+function BeatOverlay({ index, beat, scale, active }: { index: number; beat: CapBeat; scale: number; active: boolean }) {
+  const [rx, ry] = project(beat.robot);
+  const size = 11 * scale;
+  const route =
+    index === 2
+      ? beat.route.slice(-2)
+      : index > 2 && index < 5
+        ? beat.route.slice(-3)
+        : index === 5
+          ? clipRoute(beat.route, 640)
+          : beat.route;
+
+  return (
+    <g className={active ? "cap-layer on" : "cap-layer"}>
+      <polyline
+        points={pointList(route)}
+        fill="none"
+        stroke={index === 5 ? GREEN : TEXT}
+        strokeOpacity={index === 5 ? 0.95 : 0.45}
+        strokeWidth={2}
+        className="cap-dash"
+      />
+      {index === 0 ? (
+        <>
+          <Label x={project(beat.post)[0] - 4} y={project(beat.post)[1] + 46} text="The Post" tone="m" size={size} />
+          <line x1={rx + 40 * scale} y1={ry - 40 * scale} x2={rx + 70 * scale} y2={ry - 70 * scale} stroke={GREEN} strokeWidth={1.2} />
+          <Label x={rx + 76 * scale} y={ry - 72 * scale} text="On guard" tone="g" size={size} />
+        </>
+      ) : null}
+      {index === 1 ? <Lidar beat={beat} size={size} /> : null}
+      {index === 2 ? <Cliff beat={beat} rx={rx} ry={ry} scale={scale} size={size} /> : null}
+      {index === 3 || index === 4 ? <Cone beat={beat} index={index} rx={rx} ry={ry} /> : null}
+      {index === 3 ? (
+        <>
+          <Corners box={bounds(beat.cat_box)} color={GREY} length={12 * scale} />
+          <Label x={bounds(beat.cat_box)[0]} y={bounds(beat.cat_box)[3] + 20} text="Pet · Ignored" tone="m" size={size} />
+          <Corners box={bounds(beat.curtain_box)} color={GREY} length={12 * scale} />
+          <Label x={bounds(beat.curtain_box)[2] + 10} y={bounds(beat.curtain_box)[3] - 12} text="Curtain · Ignored" tone="m" size={size} />
+          <Label x={rx - 40} y={ry + 64} text="Night camera" tone="g" size={size} />
+        </>
+      ) : null}
+      {index === 4 || index === 5
+        ? (["family", "unknown"] as const).map((name) => {
+            if (index === 5 && name === "family") return null;
+            const color = name === "family" ? GREEN : RED;
+            const box = personBox(beat.people[name].head, beat.people[name].foot, scale);
+            return (
+              <g key={name}>
+                <Corners box={box} color={color} length={12 * scale} />
+                <Label x={box[0]} y={box[3] + 20} text={name === "family" ? "Family" : "Unknown"} tone={name === "family" ? "g" : "r"} size={size} />
+              </g>
+            );
+          })
+        : null}
+      {index === 5 ? (
+        <>
+          <circle className="cap-pulse" cx={rx} cy={ry} r={46} fill="none" stroke={RED} strokeWidth={1.6} />
+          <Label x={rx - 10} y={ry + 78} text="Siren · Light bar" tone="r" size={size} />
+          <Label
+            x={(project(beat.route[1])[0] + project(beat.route[2])[0]) / 2 + 40 * scale}
+            y={project(beat.route[1])[1] + 26 * scale}
+            text="← Back to the Post"
+            tone="g"
+            anchor="middle"
+            size={size}
+          />
+        </>
+      ) : null}
+    </g>
+  );
+}
+
+function Lidar({ beat, size }: { beat: CapBeat; size: number }) {
+  const [ox, oy] = project(beat.lidar_origin);
+  const live = beat.scans[2] ?? [];
+  return (
+    <>
+      {beat.scans.map((scan, scanIndex) =>
+        scan.map((point, pointIndex) => {
+          if (!point || pointIndex % 2 !== 0) return null;
+          const [x, y] = project(point);
+          return <circle key={`${scanIndex}-${pointIndex}`} cx={x} cy={y} r={1.5} fill={GREEN} fillOpacity={scanIndex === 2 ? 0.95 : 0.55} />;
+        }),
+      )}
+      <g className="cap-sweep" style={{ transformOrigin: `${ox}px ${oy}px` }}>
+        {live.slice(0, 40).map((point, index) => {
+          if (!point) return null;
+          const [x, y] = project(point);
+          return <line key={index} x1={ox} y1={oy} x2={x} y2={y} stroke={GREEN} strokeOpacity={0.22} strokeWidth={1} />;
+        })}
+      </g>
+      {beat.ring.map((ring, index) => (
+        <polyline key={index} points={pointList(ring)} fill="none" stroke={GREEN} strokeOpacity={index ? 0.35 : 0.8} strokeWidth={1.2} />
+      ))}
+      <Label x={ox - 30} y={oy + 70} text="360° lidar" tone="g" size={size} />
+    </>
+  );
+}
+
+function Cliff({ beat, rx, ry, scale, size }: { beat: CapBeat; rx: number; ry: number; scale: number; size: number }) {
+  const [a, b] = beat.stair_edge.map(project);
+  return (
+    <>
+      <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={RED} strokeWidth={2.2} />
+      {[-1, 1].map((side) => (
+        <circle key={side} cx={rx + side * 26 * scale} cy={a[1] + 6 * scale} r={3.2 * scale} fill={RED} />
+      ))}
+      <Label x={b[0] + 14} y={b[1] + 4} text="Edge · Stop" tone="r" size={size} />
+      <Label x={rx + 44} y={ry - 36} text="Cliff sensors" tone="g" size={size} />
+    </>
+  );
+}
+
+function Cone({ beat, index, rx, ry }: { beat: CapBeat; index: number; rx: number; ry: number }) {
+  const id = `cap-cone-${index}`;
+  const origin = project(beat.cone[0]);
+  const left = project(beat.cone[1]);
+  const right = project(beat.cone[beat.cone.length - 1]);
+  return (
+    <>
+      <defs>
+        <radialGradient id={id} cx={rx} cy={ry} r={index === 3 ? 420 : 330} gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor={GREEN} stopOpacity={0.34} />
+          <stop offset="1" stopColor={GREEN} stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      <polygon points={pointList(beat.cone)} fill={`url(#${id})`} />
+      {[left, right].map((end) => (
+        <line key={`${end[0]}-${end[1]}`} x1={origin[0]} y1={origin[1]} x2={end[0]} y2={end[1]} stroke={GREEN} strokeOpacity={0.5} strokeWidth={1} />
+      ))}
+    </>
+  );
+}
+
+function readLayout(beat: number) {
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  const narrow = width < 600;
+  const scale = narrow ? (height * 0.62) / 900 : Math.max(width / 1440, height / 900);
+  let offsetX = (width - 1440 * scale) / 2;
+  let offsetY = (height - 900 * scale) / 2;
+  if (narrow) {
+    const robotX = OVERLAY[KEYS[beat]].robot[0] * 1440;
+    const focus = beat === 4 ? 0.69 * 1440 : robotX;
+    offsetX = Math.min(0, Math.max(width - 1440 * scale, width * 0.5 - focus * scale));
+    offsetY = 0;
+  }
+  return { scale, offsetX, offsetY, labelScale: narrow ? 1 / scale : 1, narrow, width, height };
+}
 
 export function Capabilities() {
   const sectionRef = useRef<HTMLElement>(null);
+  const worldRef = useRef<HTMLDivElement>(null);
+  const phoneRef = useRef<HTMLDivElement>(null);
+  const [beat, setBeat] = useState(0);
+  const [labelScale, setLabelScale] = useState(1);
+  const [narrow, setNarrow] = useState(false);
+  const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
-    const route = section.querySelector<SVGPathElement>("[data-route]");
-    const routeDone = section.querySelector<SVGPathElement>("[data-route-done]");
-    const robot = section.querySelector<SVGGElement>("[data-robot]");
-    const rot = section.querySelector<SVGGElement>("[data-robot-rot]");
-    if (!route || !routeDone || !robot || !rot) return;
-
-    const length = route.getTotalLength();
-    const beats = [...section.querySelectorAll<HTMLElement>("[data-beat]")];
-    const dots = [...section.querySelectorAll<SVGCircleElement>("[data-lidar]")];
-    const ring = section.querySelector<SVGCircleElement>("[data-ring]");
-    const walls = section.querySelector<SVGGElement>("[data-walls]");
-    const bar = section.querySelector<HTMLElement>("[data-progress]");
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    const opacity = (name: string, value: number) => {
-      section.querySelectorAll(`[data-part="${name}"]`).forEach((node) => {
-        node.setAttribute("opacity", String(value));
-      });
-    };
-    const wash = section.querySelector<SVGRectElement>("[data-part='wash']");
-    const lamp = section.querySelector<SVGRectElement>("[data-part='lamp']");
-
-    let frame = 0;
-    let current = 0;
-    let target = 0;
-    let reduced = motion.matches;
-
-    const angleAt = (along: number) => {
-      const delta = 2;
-      const before = route.getPointAtLength(Math.max(0, along * length - delta));
-      const after = route.getPointAtLength(Math.min(length, along * length + delta));
-      return (Math.atan2(after.y - before.y, after.x - before.x) * 180) / Math.PI;
-    };
-
-    const draw = (progress: number) => {
-      const scene = reduced ? 1 : progress;
-      const beat = beatIndex(scene);
-      beats.forEach((el, index) => el.classList.toggle("on", reduced || index === beat));
-      const along = routeProgress(scene);
-      const point = route.getPointAtLength(along * length);
-      robot.setAttribute("transform", `translate(${point.x} ${point.y})`);
-      rot.setAttribute("transform", `rotate(${angleAt(along)})`);
-      routeDone.setAttribute("d", NIGHT_ROUTE);
-      routeDone.style.strokeDasharray = `${along * length} ${length}`;
-      if (bar) bar.style.width = `${scene * 100}%`;
-
-      const lidar = reduced ? 1 : scene < 0.14 ? 0 : scene < 0.36 ? (scene - 0.14) / 0.22 : 1;
-      walls?.setAttribute("opacity", String(lidar));
-      if (ring) {
-        ring.setAttribute("cx", String(point.x));
-        ring.setAttribute("cy", String(point.y));
-        ring.setAttribute("opacity", !reduced && scene >= 0.14 && scene < 0.36 ? "0.7" : "0");
-      }
-      dots.forEach((dot, index) => {
-        const appear = index / dots.length;
-        const show = !reduced && lidar > 0 && lidar < 1 && lidar > appear;
-        dot.setAttribute("opacity", show ? "0.85" : "0");
-      });
-
-      opacity("cliff", reduced || (scene >= 0.34 && scene <= 0.5) ? 1 : 0);
-      opacity("pet-label", reduced || (scene >= 0.46 && scene < 0.58) ? 1 : 0);
-      opacity("curtain-label", reduced || (scene >= 0.46 && scene < 0.58) ? 1 : 0);
-      opacity("family", reduced || scene >= 0.58 ? 1 : 0);
-      opacity("unknown", reduced || scene >= 0.64 ? 1 : 0);
-      opacity("phone", reduced || scene >= 0.7 ? 1 : 0);
-      const siren = reduced || (scene >= 0.76 && scene <= 0.9);
-      if (wash) wash.style.opacity = siren ? (reduced ? "0.08" : "0.16") : "0";
-      opacity("lamp-red", siren ? 1 : 0);
-      lamp?.setAttribute("fill", siren ? "#F7F4F0" : "#F4F4F2");
-      opacity("charging", reduced || scene >= 0.96 ? 1 : 0);
-    };
-
-    const tick = () => {
-      if (reduced) return;
+    const apply = () => {
       const rect = section.getBoundingClientRect();
-      target = scrollProgress(rect.top, section.offsetHeight - window.innerHeight);
-      current += (target - current) * 0.18;
-      if (Math.abs(target - current) < 0.0004) current = target;
-      draw(current);
-      frame = window.requestAnimationFrame(tick);
-    };
-
-    const applyMode = () => {
-      reduced = motion.matches;
-      window.cancelAnimationFrame(frame);
-      if (reduced) {
-        current = 1;
-        draw(1);
-        return;
+      const span = section.offsetHeight - window.innerHeight;
+      const progress = Math.min(0.9999, Math.max(0, span <= 0 ? 0 : -rect.top / span));
+      const next = Math.min(5, Math.floor(progress * 6));
+      const layout = readLayout(next);
+      setBeat((current) => (current === next ? current : next));
+      setLabelScale((current) => (Math.abs(current - layout.labelScale) < 0.001 ? current : layout.labelScale));
+      setNarrow((current) => (current === layout.narrow ? current : layout.narrow));
+      if (worldRef.current) {
+        worldRef.current.style.transform = `translate(${layout.offsetX}px, ${layout.offsetY}px) scale(${layout.scale})`;
       }
-      frame = window.requestAnimationFrame(tick);
+      if (phoneRef.current) {
+        if (layout.narrow) {
+          phoneRef.current.style.left = "24px";
+          phoneRef.current.style.top = "24px";
+          phoneRef.current.style.right = "auto";
+        } else {
+          phoneRef.current.style.left = "auto";
+          phoneRef.current.style.right = `${Math.max(24, layout.width * 0.04)}px`;
+          phoneRef.current.style.top = `${Math.max(24, layout.height * 0.07)}px`;
+        }
+      }
     };
-
-    applyMode();
-    motion.addEventListener("change", applyMode);
+    const onMotion = () => setReduced(motion.matches);
+    onMotion();
+    apply();
+    window.addEventListener("scroll", apply, { passive: true });
+    window.addEventListener("resize", apply);
+    motion.addEventListener("change", onMotion);
     return () => {
-      motion.removeEventListener("change", applyMode);
-      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", apply);
+      window.removeEventListener("resize", apply);
+      motion.removeEventListener("change", onMotion);
     };
   }, []);
 
   return (
-    <section className="floor" id="capabilities" ref={sectionRef}>
+    <section className={reduced ? "floor is-static" : "floor"} id="capabilities" ref={sectionRef}>
       <div className="floor-stage">
-        <div className="floor-wrap">
-          <div className="floor-copy">
-            <div className="floor-beats">
-              {capabilities.steps.map((step, index) => (
-                <div className={index === 0 ? "floor-beat on" : "floor-beat"} data-beat="" key={step.id} aria-hidden="true">
-                  <div className="bar" />
-                  <div className="mono">{step.eyebrow}</div>
-                  <h2>{step.title}</h2>
-                  <p>{step.body}</p>
-                </div>
-              ))}
-            </div>
-            <p className="floor-note">{capabilities.note}</p>
-            <ol className="sr-only">
-              {capabilities.steps.map((step) => (
-                <li key={step.id}>
-                  {step.eyebrow}. {step.title} {step.body}
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div className="floor-plan-slot">
-            <div className="floor-plan-frame">
-              <div className="floor-plan-label mono">{capabilities.planLabel}</div>
-              <svg className="floor-plan" viewBox="0 0 900 640" role="img" aria-label={capabilities.planLabelLong}>
-                <defs>
-                  <pattern id="floor-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                    <line x1="0" y1="0" x2="0" y2="8" stroke="#2A2930" strokeWidth="1" />
-                  </pattern>
-                </defs>
-                <rect x="70" y="60" width="430" height="290" fill="#121116" />
-                <rect x="500" y="60" width="170" height="290" fill="#101014" />
-                <rect x="70" y="350" width="600" height="100" fill="#121116" />
-                <rect x="670" y="350" width="180" height="200" fill="#121116" />
-                <rect x="70" y="450" width="280" height="140" fill="#121116" />
-                <rect x="500" y="60" width="170" height="290" fill="url(#floor-hatch)" opacity="0.7" />
-                <g className="stair">
-                  <line x1="508" y1="88" x2="662" y2="88" />
-                  <line x1="508" y1="116" x2="662" y2="116" />
-                  <line x1="508" y1="144" x2="662" y2="144" />
-                  <line x1="508" y1="172" x2="662" y2="172" />
-                  <line x1="508" y1="200" x2="662" y2="200" />
-                  <line x1="508" y1="228" x2="662" y2="228" />
-                  <line x1="508" y1="256" x2="662" y2="256" />
-                  <line x1="508" y1="284" x2="662" y2="284" />
-                  <line x1="508" y1="312" x2="662" y2="312" />
-                  <line x1="508" y1="340" x2="662" y2="340" />
-                </g>
-                <g className="furn">
-                  <rect x="92" y="100" width="64" height="170" rx="2" />
-                  <rect x="200" y="150" width="210" height="130" rx="1" />
-                  <rect x="250" y="185" width="90" height="55" rx="1" />
-                  <rect x="200" y="60" width="160" height="8" fill="#1A1920" stroke="#2C2B31" strokeWidth="1" />
-                  <rect x="206" y="68" width="8" height="52" fill="#2A2930" />
-                  <rect x="346" y="68" width="8" height="52" fill="#2A2930" />
-                  <rect x="86" y="372" width="78" height="56" rx="2" fill="#18171C" stroke="#3A3940" strokeWidth="1.2" />
-                  <line x1="86" y1="400" x2="164" y2="400" stroke="#3A3940" strokeWidth="1" />
-                </g>
-                <text className="room-tag" x={planTags.living.x} y={planTags.living.y}>Living</text>
-                <text className="room-tag" x={planTags.stairs.x} y={planTags.stairs.y}>Stairs</text>
-                <text className="room-tag" x={planTags.hall.x} y={planTags.hall.y}>Hall</text>
-                <text className="room-tag" x={planTags.entry.x} y={planTags.entry.y}>Entry</text>
-                <text className="room-tag" x={planTags.bedroom.x} y={planTags.bedroom.y}>Bedroom</text>
-                <text className="room-tag" x={planTags.post.x} y={planTags.post.y}>The Post</text>
-                <g className="wall">
-                  <path d="M70 60 H670 V350 H850 V550 H670 V450 H350 V590 H70 V60" />
-                  <path d="M70 350 H200" />
-                  <path d="M320 350 H500" />
-                  <path d="M500 60 V170" />
-                  <path d="M500 250 V350" />
-                  <path d="M670 350 V380" />
-                  <path d="M670 430 V450" />
-                  <path d="M70 450 H160" />
-                  <path d="M240 450 H350" />
-                  <path d="M350 450 V350" />
-                </g>
-                <g className="wall-live" data-walls="" opacity="0">
-                  <path d="M70 60 H670 V350 H850 V550 H670 V450 H350 V590 H70 V60" />
-                  <path d="M70 350 H200" />
-                  <path d="M320 350 H500" />
-                  <path d="M500 60 V170" />
-                  <path d="M500 250 V350" />
-                  <path d="M670 350 V380" />
-                  <path d="M670 430 V450" />
-                  <path d="M70 450 H160" />
-                  <path d="M240 450 H350" />
-                  <path d="M350 450 V350" />
-                </g>
-                <path d="M850 410 V470" stroke="#8A8A8F" strokeWidth="2.2" fill="none" />
-                <path data-route="" className="route" d={NIGHT_ROUTE} />
-                <path data-route-done="" className="route-done" d={NIGHT_ROUTE} style={{ strokeDasharray: "0 10000" }} />
-                <g>
-                  {POINTS.map((point, index) => (
-                    <circle key={index} className="lidar-dot" data-lidar="" cx={point.x} cy={point.y} r="1.3" opacity="0" />
-                  ))}
-                </g>
-                <circle data-ring="" r="46" fill="none" stroke="#EDEDEB" strokeWidth="0.8" strokeDasharray="1.5 5" opacity="0" />
-                <g data-part="cliff" opacity="0">
-                  <line className="cliff" x1="500" y1="170" x2="500" y2="250" />
-                  <line className="cliff" x1="496" y1="170" x2="500" y2="170" />
-                  <line className="cliff" x1="496" y1="250" x2="500" y2="250" />
-                  <text className="cliff-lbl" x={planTags.cliff.x} y={planTags.cliff.y} textAnchor={planTags.cliff.anchor}>Cliff sensors · Edge</text>
-                </g>
-                <g transform="translate(300 220)">
-                  <path className="pict" d="M-10 8 c-8 0-12 -6-8 -12 c2 -8 10 -8 14 -4 c2-6 8-8 12-2 c4 2 4 8 0 12 c-2 6-10 8-18 6z" />
-                  <line data-part="pet-label" className="leader" x1="8" y1="4" x2="28" y2="18" opacity="0" />
-                  <text data-part="pet-label" className="ignore" x={planTags.pet.x - 300} y={planTags.pet.y - 220} opacity="0">Ignored</text>
-                </g>
-                <g data-part="curtain-label" opacity="0">
-                  <line className="leader" x1="360" y1="108" x2="350" y2="78" />
-                  <text className="ignore" x={planTags.curtain.x} y={planTags.curtain.y}>Ignored</text>
-                </g>
-                <g data-part="family" transform="translate(400 400)" opacity="0">
-                  <rect x="-14" y="-36" width="28" height="56" fill="none" stroke="#7FD8A0" strokeWidth="1.2" />
-                  <path className="pict" d="M0 -24 c4 0 7 3 7 7 s-3 7 -7 7 s-7 -3 -7 -7 s3 -7 7 -7z M-8 -8 h16 v4 l-2 20 h-12 l-2 -20z" />
-                  <text className="tag tag-f" x={planTags.family.x - 400} y={planTags.family.y - 400}>Family</text>
-                </g>
-                <g data-part="unknown" transform="translate(790 455)" opacity="0">
-                  <rect x="-14" y="-36" width="28" height="56" fill="none" stroke="#E5484D" strokeWidth="1.2" />
-                  <path className="pict" d="M0 -24 c4 0 7 3 7 7 s-3 7 -7 7 s-7 -3 -7 -7 s3 -7 7 -7z M-8 -8 h16 v4 l-2 20 h-12 l-2 -20z" />
-                  <text className="tag tag-u" x={planTags.unknown.x - 790} y={planTags.unknown.y - 455} textAnchor={planTags.unknown.anchor}>Unknown</text>
-                </g>
-                <rect data-part="wash" className="wash" x="670" y="350" width="180" height="200" />
-                <g data-part="phone" transform={`translate(${ALERT_CARD.x} ${ALERT_CARD.y})`} opacity="0">
-                  <rect className="alert-card" x="0" y="0" width="176" height="92" rx="12" />
-                  <text className="phone-txt" x="16" y="26" fontSize="10" fontWeight="500">Stillward</text>
-                  <text className="phone-sub" x="130" y="26" fontSize="9">now</text>
-                  <text className="phone-txt" x="16" y="50" fontSize="12" fontWeight="500">Unknown person</text>
-                  <text className="phone-txt" x="16" y="66" fontSize="12" fontWeight="500">at the entry</text>
-                  <text className="phone-sub" x="16" y="82" fontSize="10">Front door · Away mode</text>
-                </g>
-                <text data-part="charging" className="charge" x={planTags.charging.x} y={planTags.charging.y} opacity="0">Charging</text>
-                <g data-robot="" transform="translate(125 400)">
-                  <g data-robot-rot="" transform="rotate(0)">
-                    <rect x="-17" y="-14" width="8" height="10" rx="1.5" fill="#1A1A1C" />
-                    <rect x="-17" y="4" width="8" height="10" rx="1.5" fill="#1A1A1C" />
-                    <rect x="9" y="-14" width="8" height="10" rx="1.5" fill="#1A1A1C" />
-                    <rect x="9" y="4" width="8" height="10" rx="1.5" fill="#1A1A1C" />
-                    <rect x="-15" y="-11" width="30" height="22" rx="2" fill="#161618" />
-                    <path d="M-12 -9 L10 -9 L14 -4 L14 4 L10 9 L-12 9 L-14 4 L-14 -4 Z" fill="#E8E7E4" stroke="#C8C7C3" strokeWidth="0.6" />
-                    <rect x="-6" y="-5" width="8" height="10" rx="1" fill="#D4D3D0" stroke="#B8B7B3" strokeWidth="0.5" />
-                    <rect data-part="lamp" x="13.2" y="-5.5" width="1.8" height="11" rx="0.4" fill="#F4F4F2" />
-                    <circle data-part="lamp-red" cx="14.1" cy="-4.6" r="0.7" fill="#E5484D" opacity="0" />
-                    <circle data-part="lamp-red" cx="14.1" cy="4.6" r="0.7" fill="#E5484D" opacity="0" />
-                  </g>
-                </g>
-              </svg>
-            </div>
-          </div>
+        <div className="cap-world" id="cap-world" ref={worldRef}>
+          {KEYS.map((key, index) => (
+            // Pre-encoded plates. next/image would recompress them.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={key}
+              className={index === beat ? "cap-plate on" : "cap-plate"}
+              src={`/capabilities/real/${key}.webp`}
+              alt=""
+            />
+          ))}
+          <svg className="cap-ov" viewBox="0 0 1440 900">
+            {KEYS.map((key, index) => (
+              <BeatOverlay key={key} index={index} beat={OVERLAY[key]} scale={labelScale} active={index === beat} />
+            ))}
+          </svg>
         </div>
-        <div className="floor-progress" aria-hidden="true">
-          <i data-progress="" />
+        <div className="cap-scrim" />
+        <div className={beat === 5 ? "cap-phone on" : "cap-phone"} ref={phoneRef}>
+          <div className="cap-phone-h">
+            <span>
+              <i />
+              Stillward
+            </span>
+            <span>now</span>
+          </div>
+          <div className="cap-phone-t">Unknown person at the entry</div>
+          <div className="cap-phone-s">Front door · Away mode</div>
+        </div>
+        <div className={narrow ? "cap-copy is-narrow" : "cap-copy"}>
+          {capabilities.steps.map((step, index) => (
+            <div className={index === beat ? "cap-beat on" : "cap-beat"} key={step.id}>
+              <div className="cap-eyebrow">{step.eyebrow}</div>
+              <h2>{step.title}</h2>
+              <p>{step.body}</p>
+            </div>
+          ))}
+        </div>
+        <div className="cap-steps" aria-hidden="true">
+          {KEYS.map((key, index) => (
+            <i key={key} className={index <= beat ? "on" : ""} />
+          ))}
         </div>
       </div>
     </section>
