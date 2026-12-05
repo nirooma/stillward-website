@@ -1,42 +1,45 @@
-/**
- * Capabilities network. Copy matches the v2 mock. No specs, and no
- * recognition stills.
- */
+/** Floor-plan beats. Copy is the capabilities prototype. No specs. */
 
 export const capabilities = {
-  eyebrow: "Capabilities",
-  headline: ["Sleep soundly.", "Stillward is awake."] as const,
-  pillars: [
+  steps: [
     {
-      id: "ai",
-      label: "AI",
-      title: "Knows what matters.",
-      body: "Understands the scene, and lets pets, curtains and shadows be.",
+      id: "post",
+      eyebrow: "The Post",
+      title: "Leaves the Post.",
+      body: "Set it on guard from your phone, and it heads out on its night route.",
     },
     {
-      id: "sensors",
-      label: "Smart sensors",
-      title: "Sees in the dark.",
-      body: "Night camera, lidar, cliff sensors and a microphone, working as one.",
+      id: "navigation",
+      eyebrow: "Navigation",
+      title: "Maps every room in the dark.",
+      body: "A 360° lidar measures the walls and furniture around it, and builds the floor plan from them.",
+    },
+    {
+      id: "safety",
+      eyebrow: "Safety",
+      title: "Stops at the edge.",
+      body: "Cliff sensors check the floor ahead, so it never drives off a step.",
+    },
+    {
+      id: "camera",
+      eyebrow: "Night camera · On-device AI",
+      title: "Knows what matters.",
+      body: "The night camera sees motion. On-device AI lets a pet or a curtain be.",
     },
     {
       id: "recognition",
-      label: "Recognition",
+      eyebrow: "Recognition",
       title: "Family or stranger.",
-      body: "Knows your household. Notices anyone it doesn’t.",
+      body: "Knows your household at the entry. Notices anyone it doesn’t.",
     },
     {
       id: "alerts",
-      label: "Smart alerts",
+      eyebrow: "Alerts",
       title: "Only when it matters.",
-      body: "A snapshot on your phone. Then light, and the siren if you’re away.",
-      status: true,
+      body: "A phone alert, then the light bar, and the siren if you’re away. Then it goes back to the Post to charge.",
     },
   ],
-  minors: [
-    { id: "camera", label: "Camera" },
-    { id: "lights", label: "Lights" },
-    { id: "siren", label: "Siren" },
-    { id: "post", label: "The Post" },
-  ],
+  note: "The diagram shows a complete night route, at rest. Motion is reduced, so nothing animates.",
+  planLabel: "Floor plan",
+  planLabelLong: "Top-down floor plan of a home, with Stillward One on its night route",
 } as const;
